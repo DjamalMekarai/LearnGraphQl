@@ -1,54 +1,68 @@
-# 📊 LearnGraphQL Project
+# 📊 LearnGraphQL: Game Reviews API
 
-This project is a simple backend built with **GraphQL** and **Prisma ORM**, designed to demonstrate how to build and query a GraphQL API using queries and mutations.
+A GraphQL API built with **Apollo Server** to learn how queries, nested resolvers and mutations work. It serves video games, their reviewers and their reviews, from in-memory sample data.
 
-## 🚀 Technologies Used
+## 🚀 Technologies
 
-- **Node.js**
-- **GraphQL**
-- **Prisma** (ORM)
-- **SQLite** (or your choice of DB)
-- **Apollo Server** (optional)
-
----
+- **Node.js** (ES modules)
+- **GraphQL** with **Apollo Server 5**
+- **node:test** for the automated tests
 
 ## 🧠 Features
 
-- ✅ Define GraphQL **Schema** using `Query` and `Mutation` types.
-- ✅ Connect to database using **Prisma ORM**.
-- ✅ Perform CRUD operations via GraphQL.
-- ✅ Modular and clean codebase for learning and extension.
+- Nested queries: a game → its reviews → each review's author → that author's other reviews
+- Computed fields: `averageRating` and `reviewCount` on every game
+- Filters and sorting: `games(platform: "PS5")`, `topGames(limit: 3)`
+- Mutations: add, update and delete games; add and delete reviews
+- Input validation with clear GraphQL errors (`BAD_USER_INPUT`, `NOT_FOUND`), e.g. a rating must be 1 to 5
+- Deleting a game also deletes its reviews
 
----
+## 🔍 Schema overview
 
-## 🔍 GraphQL Schema Overview
+### Queries
 
-### 📥 Queries
+| Query | Returns |
+|---|---|
+| `games(platform: String)` | all games, or only those on one platform |
+| `game(id: ID!)` | one game |
+| `topGames(limit: Int = 3)` | best-rated games first |
+| `reviews` / `review(id: ID!)` | reviews |
+| `authors` / `author(id: ID!)` | reviewers |
 
-- `getUsers` – Get list of all users.
-- `getUser(id: ID!)` – Get a single user by ID.
-- `getPosts` – Get list of all posts.
+### Mutations
 
-### ✍️ Mutations
+| Mutation | What it does |
+|---|---|
+| `addGame(game: AddGameInput!)` | creates a game |
+| `updateGame(id: ID!, game: UpdateGameInput!)` | changes a game and returns it |
+| `deleteGame(id: ID!)` | deletes a game and its reviews, returns the remaining games |
+| `addReview(review: AddReviewInput!)` | adds a review (rating 1 to 5) |
+| `deleteReview(id: ID!)` | deletes a review, returns `true` if it existed |
 
-- `createUser(name: String!, email: String!)` – Create a new user.
-- `updateUser(id: ID!, name: String)` – Update an existing user.
-- `deleteUser(id: ID!)` – Delete a user.
-- `createPost(title: String!, content: String, authorId: ID!)` – Create a post linked to a user.
+### Example
 
----
+```graphql
+query GameReviews {
+  topGames(limit: 3) {
+    title
+    platforme
+    averageRating
+    reviews {
+      rating
+      content
+      author { name verified }
+    }
+  }
+}
+```
 
-## 🛠️ How to Run
+## 🛠️ How to run
 
 ```bash
-# 1. Install dependencies
+cd projectGraphQl
 npm install
+npm start      # http://localhost:4000 (opens Apollo Sandbox in the browser)
+npm test       # runs the API tests
+```
 
-# 2. Generate Prisma client
-npx prisma generate
-
-# 3. Run migrations (if schema.prisma is updated)
-npx prisma migrate dev --name init
-
-# 4. Start the server
-npm start
+Set `PORT` to use another port. The data is in memory, so it resets every time the server restarts.
